@@ -24,47 +24,27 @@ import os
 
 
 
-def get_weather(query: str) -> str:
-    """Simulates a web search. Use it get information on weather.
+from app.weather import weather, locate
 
-    Args:
-        query: A string containing the location to get weather information for.
-
-    Returns:
-        A string with the simulated weather information for the queried location.
-    """
-    if "sf" in query.lower() or "san francisco" in query.lower():
-        return "It's 60 degrees and foggy."
-    return "It's 90 degrees and sunny."
-
+def get_weather(query: str) -> dict:
+    """Get current weather and seven-day forecast for a city."""
+    try: return weather(query)
+    except Exception: return {"error": "Weather unavailable or city not found. Ask for clarification or retry."}
 
 def get_current_time(query: str) -> str:
-    """Simulates getting the current time for a city.
-
-    Args:
-        city: The name of the city to get the current time for.
-
-    Returns:
-        A string with the current time information.
-    """
-    if "sf" in query.lower() or "san francisco" in query.lower():
-        tz_identifier = "America/Los_Angeles"
-    else:
-        return f"Sorry, I don't have timezone information for query: {query}."
-
-    tz = ZoneInfo(tz_identifier)
-    now = datetime.datetime.now(tz)
-    return f"The current time for query {query} is {now.strftime('%Y-%m-%d %H:%M:%S %Z%z')}"
+    """Get the current local time for a city."""
+    try: return datetime.datetime.now(ZoneInfo(locate(query)["timezone"])).isoformat()
+    except Exception: return "City timezone unavailable."
 
 root_agent = Agent(
     name="root_agent",
     model=Gemini(
-        model="gemini-2.5-flash",
+        model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
         api_key=os.getenv("GEMINI_API_KEY"),
         retry_options=types.HttpRetryOptions(attempts=3),
     ),
 
-    instruction="You are a helpful AI assistant designed to provide accurate and useful information.",
+    instruction="You are a weather assistant. Use tools for all current weather, forecasts and local times. Never invent readings. Clarify ambiguous cities. Explain forecasts are estimates. Decline unrelated requests.",
     tools=[get_weather, get_current_time],
 )
 

@@ -1,71 +1,51 @@
-# Copyright 2026 Google LLC
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#     https://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
-import os
+import os, asyncio, time, uuid
+from collections import defaultdict, deque
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+from app.weather import weather
 
-import google.auth
-from fastapi import FastAPI
-from google.adk.cli.fast_api import get_fast_api_app
-from google.cloud import logging as google_cloud_logging
-
-from app.app_utils.telemetry import setup_telemetry
-from app.app_utils.typing import Feedback
-
-setup_telemetry()
-_, project_id = google.auth.default()
-logging_client = google_cloud_logging.Client()
-logger = logging_client.logger(__name__)
-allow_origins = (
-    os.getenv("ALLOW_ORIGINS", "").split(",") if os.getenv("ALLOW_ORIGINS") else None
-)
-
-# Artifact bucket for ADK (created by Terraform, passed via env var)
-logs_bucket_name = os.environ.get("LOGS_BUCKET_NAME")
-
-AGENT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# In-memory session configuration - no persistent storage
-session_service_uri = None
-
-artifact_service_uri = f"gs://{logs_bucket_name}" if logs_bucket_name else None
-
-app: FastAPI = get_fast_api_app(
-    agents_dir=AGENT_DIR,
-    web=True,
-    artifact_service_uri=artifact_service_uri,
-    allow_origins=allow_origins,
-    session_service_uri=session_service_uri,
-    otel_to_cloud=True,
-)
-app.title = "weather-assistant"
-app.description = "API for interacting with the Agent weather-assistant"
-
-
-@app.post("/feedback")
-def collect_feedback(feedback: Feedback) -> dict[str, str]:
-    """Collect and log feedback.
-
-    Args:
-        feedback: The feedback data to log
-
-    Returns:
-        Success message
-    """
-    logger.log_struct(feedback.model_dump(), severity="INFO")
-    return {"status": "success"}
-
-
-# Main execution
-if __name__ == "__main__":
-    import uvicorn
-
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+app=FastAPI(title='Weather Assistant')
+app.add_middleware(CORSMiddleware,allow_origins=[x.strip() for x in os.getenv('ALLOW_ORIGINS','http://localhost:5500').split(',') if x.strip()],allow_methods=['GET','POST'],allow_headers=['Content-Type'])
+limits=defaultdict(deque)
+@app.middleware('http')
+async def limit(request:Request,call_next):
+    from starlette.responses import JSONResponse
+    if request.url.path.startswith('/api/') and request.method!='OPTIONS':
+        now=time.monotonic(); key=request.client.host if request.client else 'unknown'
+        for k in list(limits):
+            if not limits[k] or now-limits[k][-1]>60: del limits[k]
+        q=limits[key]
+        while q and now-q[0]>60:q.popleft()
+        if len(q)>=30:return JSONResponse({'detail':'Too many requests. Try again in a minute.'},429)
+        q.append(now)
+    return await call_next(request)
+@app.get('/health')
+def health():return {'status':'ok','ai_configured':bool(os.getenv('GEMINI_API_KEY'))}
+@app.get('/api/weather')
+def get_weather(city:str):
+    if not 1<=len(city.strip())<=100:raise HTTPException(422,'Enter a city name.')
+    try:return weather(city.strip())
+    except ValueError as e:raise HTTPException(404,str(e))
+    except Exception:raise HTTPException(502,'Weather provider unavailable. Try again.')
+class Chat(BaseModel):
+    message:str=Field(min_length=1,max_length=1500)
+    city:str=Field(default='',max_length=100)
+@app.post('/api/chat')
+async def chat(body:Chat):
+    if not os.getenv('GEMINI_API_KEY'):raise HTTPException(503,'AI assistant is not configured.')
+    from google.adk.runners import Runner
+    from google.adk.sessions import InMemorySessionService
+    from google.genai import types
+    from app.agent import root_agent
+    sessions=InMemorySessionService(); sid=str(uuid.uuid4())
+    await sessions.create_session(app_name='weather',user_id='visitor',session_id=sid)
+    runner=Runner(agent=root_agent,app_name='weather',session_service=sessions)
+    async def run():
+        answer=[]
+        async for event in runner.run_async(user_id='visitor',session_id=sid,new_message=types.Content(role='user',parts=[types.Part(text=f'Selected city: {body.city}\nQuestion: {body.message}')])):
+            if event.is_final_response() and event.content:
+                answer.extend(p.text for p in event.content.parts if p.text and not getattr(p,'thought',False))
+        return {'answer':'\n'.join(answer) or 'No answer received. Please retry.'}
+    try:return await asyncio.wait_for(run(),timeout=55)
+    except Exception:raise HTTPException(502,'AI service unavailable. Please retry.')
