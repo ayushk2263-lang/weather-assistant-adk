@@ -1,4 +1,7 @@
 import os, asyncio, time, uuid
+import logging
+
+logger = logging.getLogger(__name__)
 from collections import defaultdict, deque
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -23,11 +26,22 @@ async def limit(request:Request,call_next):
 @app.get('/health')
 def health():return {'status':'ok','ai_configured':bool(os.getenv('GEMINI_API_KEY'))}
 @app.get('/api/weather')
-def get_weather(city:str):
-    if not 1<=len(city.strip())<=100:raise HTTPException(422,'Enter a city name.')
-    try:return weather(city.strip())
-    except ValueError as e:raise HTTPException(404,str(e))
-    except Exception:raise HTTPException(502,'Weather provider unavailable. Try again.')
+def get_weather(city: str):
+    if not 1 <= len(city.strip()) <= 100:
+        raise HTTPException(422, 'Enter a city name.')
+
+    try:
+        return weather(city.strip())
+
+    except ValueError as e:
+        raise HTTPException(404, str(e))
+
+    except Exception:
+        logger.exception("Weather retrieval failed")
+        raise HTTPException(
+            502,
+            'Weather provider unavailable. Try again.'
+        )
 class Chat(BaseModel):
     message:str=Field(min_length=1,max_length=1500)
     city:str=Field(default='',max_length=100)
