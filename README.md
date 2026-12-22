@@ -1,178 +1,178 @@
 
-# Atmos AI — Intelligent Weather Assistant
+# 🌦️ Atmos AI — Intelligent Weather Assistant
 
 An AI-powered weather intelligence platform combining real-time weather data, interactive forecasts, conversational AI, and a resilient multi-provider backend.
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![Google Gemini](https://img.shields.io/badge/Google_Gemini-4285F4?style=for-the-badge&logo=google&logoColor=white)
+![Gemini](https://img.shields.io/badge/Google_Gemini-4285F4?style=for-the-badge&logo=google&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 ![Render](https://img.shields.io/badge/Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)
 
-## Live Demo
+---
 
-- **Live Application:** [Atmos AI](https://atmos-ai-iota.vercel.app/)
-- **Backend Health:** [Health Endpoint](https://atmos-ai-backend.onrender.com/health)
-- **API Documentation:** [Swagger UI](https://atmos-ai-backend.onrender.com/docs)
-- **Developer Portfolio:** [Ayush Kumar](https://ayush-portfolio-silk-ten.vercel.app/)
+## 🚀 Live Demo
+
+| Resource | Link |
+|----------|------|
+| 🌐 Live Application | [Launch Atmos AI](https://atmos-ai-iota.vercel.app/) |
+| 💚 Backend Health | [Check Status](https://atmos-ai-backend.onrender.com/health) |
+| 📘 API Documentation | [Swagger UI](https://atmos-ai-backend.onrender.com/docs) |
+| 👨‍💻 Developer Portfolio | [Visit Portfolio](https://ayush-portfolio-silk-ten.vercel.app/) |
 
 ---
 
-## Overview
+## 📖 Overview
 
 Atmos AI is a full-stack weather intelligence application designed to make weather information accessible, interactive, and actionable.
 
-The platform integrates external weather services with Google's Agent Development Kit (ADK) and Gemini to provide location-aware forecasts and conversational weather assistance.
+Built using FastAPI, Google Agent Development Kit (ADK), and Gemini, the platform combines global weather information with conversational AI to deliver location-aware forecasts and personalized weather assistance.
 
-Its backend incorporates automatic provider failover, response caching, retry mechanisms, and rate-limit handling to improve service availability when external dependencies encounter failures.
+The backend incorporates automatic provider failover, response caching, retry mechanisms, and rate-limit handling to improve reliability during external API failures.
 
 ---
 
-## Key Features
+## ✨ Key Features
 
-### Weather Intelligence
+### 🌍 Weather Intelligence
 
 - Global city-based weather search
-- Current temperature and apparent temperature
-- Humidity and precipitation information
-- Wind speed and direction
-- Sunrise and sunset timings
-- Hourly weather forecasts
-- Up to seven-day weather forecasts
-- Interactive temperature and precipitation visualizations
-- Location-specific timezone information
+- 🌡️ Current and apparent temperature
+- 💧 Humidity and precipitation information
+- 💨 Wind speed and direction
+- 🌅 Sunrise and sunset timings
+- 🕒 Hourly weather forecasts
+- 📅 Up to seven-day weather forecasts
+- 📈 Interactive temperature and precipitation charts
+- 🌐 Location-specific timezone information
 
-### Conversational AI Assistant
+### 🤖 AI-Powered Weather Assistant
 
 - Natural-language weather queries
-- Location-aware weather assistance
+- Location-aware conversational assistance
 - AI-generated weather explanations
 - Contextual travel and outdoor activity suggestions
-- Integration with Google Gemini and ADK
+- Google Gemini and ADK integration
 - On-demand weather information retrieval
 
-### Backend Reliability
+### 🛡️ Backend Reliability
 
-- Dual weather provider architecture
-- Automatic fallback between weather providers
-- Ten-minute in-memory weather response caching
-- Bounded cache size
-- Retry handling for temporary provider failures
-- Rate-limit cooldown mechanism
-- HTTP error handling
-- Normalized response format across weather providers
-- Backend health monitoring
+- 🔄 Automatic weather provider failover
+- ⚡ Ten-minute response caching
+- 📦 Bounded in-memory cache
+- 🚦 Rate-limit-aware request handling
+- 🔁 Automatic retries for temporary failures
+- 🔗 Consistent API response structure
+- 💚 Backend health endpoint
+- 🔐 Secure API key management
 
-### User Experience
+### 🎨 User Experience
 
-- Modern weather dashboard
-- Responsive frontend
+- Modern, responsive weather dashboard
 - Dynamic weather visualizations
-- Interactive AI assistant
-- Loading and error handling
-- Retention of previous readings when a new request fails
+- Interactive AI chat interface
+- Loading states and error handling
+- Retention of previous readings during failed requests
 
 ---
 
-## System Architecture
+## 🏗️ System Architecture
 
 ```mermaid
 flowchart TD
-    U[User] --> F[Weather Dashboard]
-    F --> B[FastAPI Backend]
+    U[User] --> F[Weather Dashboard - Vercel]
+    F --> B[FastAPI Backend - Render]
     B --> W[Weather Service]
     W --> C{Fresh Cached Data?}
     C -->|Yes| R[Return Weather Data]
     C -->|No| O[Open-Meteo API]
-    O -->|Success| S[Normalize and Cache Response]
-    O -->|Unavailable or Rate Limited| A[WeatherAPI Backup]
+    O -->|Success| S[Normalize and Cache]
+    O -->|Failure or Rate Limit| A[WeatherAPI Backup]
     A -->|Success| S
-    A -->|Failure| E[Graceful Error Response]
+    A -->|Failure| E[Graceful Error Handling]
     S --> R
     R --> F
     B --> G[Google ADK Agent]
-    G --> M[Gemini]
+    G --> M[Gemini LLM]
     G --> W
     M --> G
     G --> B
 ```
 
-The application follows a decoupled client-server architecture, with independently deployed frontend and backend services.
+Atmos AI follows a decoupled client-server architecture, with independently deployed frontend and backend services.
 
 ---
 
-## Multi-Provider Weather Architecture
+## 🔄 Multi-Provider Weather Architecture
 
-Atmos AI integrates two weather providers to reduce dependency on a single external service.
+Unlike applications that rely exclusively on a single weather API, Atmos AI integrates two independent providers.
 
-| Provider | Role | Forecast Coverage |
-|----------|------|-------------------|
-| Open-Meteo | Primary provider | Up to 7 days |
-| WeatherAPI.com | Secondary provider | Up to 3 days on the free plan |
+| Weather Provider | Role | Forecast Coverage |
+|------------------|------|-------------------|
+| 🌦️ Open-Meteo | Primary provider | Up to 7 days |
+| 🌍 WeatherAPI.com | Backup provider | Up to 3 days on free plan |
 
-### Automatic Failover
+### 🔀 Automatic Failover
 
-When the primary provider fails or becomes rate limited, the backend automatically attempts to retrieve weather information from the secondary provider.
+When the primary provider becomes unavailable or rate limited, Atmos AI automatically attempts to retrieve weather information from the secondary provider.
 
-Weather responses are normalized into a common structure so that the existing dashboard can consume data from either service.
+Both providers are normalized into a common response format, allowing the frontend to consume their data through a consistent API contract.
 
-### Response Caching
+### ⚡ Intelligent Response Caching
 
 Successful weather responses are cached in memory for ten minutes.
 
-The caching mechanism:
+Benefits include:
 
-- Reduces duplicate external API requests.
-- Improves response speed for frequently searched cities.
-- Reduces unnecessary provider quota consumption.
-- Limits cache growth through bounded storage.
+- Reduced duplicate API requests
+- Faster responses for frequently searched cities
+- Lower external API quota consumption
+- Bounded memory usage through cache eviction
 
-### Rate-Limit Handling
+### 🚦 Rate-Limit Handling
 
-When Open-Meteo returns HTTP 429, the backend temporarily suspends requests to the primary provider and uses the backup provider.
+When Open-Meteo returns HTTP 429, the backend temporarily suspends requests to the primary provider and switches to WeatherAPI.
 
-This helps prevent repeated requests to an already rate-limited service.
+This prevents continuous requests to an already rate-limited service.
 
-### Retry Mechanism
+### 🔁 Retry Mechanism
 
-Temporary network failures and selected upstream server errors are retried with a bounded retry policy.
+Temporary network failures and selected upstream server errors are handled through bounded retries.
 
-Immediate retries are avoided for rate-limited requests.
+Rate-limited requests are not retried immediately.
 
 ---
 
-## Technology Stack
+## 🛠️ Technology Stack
 
 | Layer | Technologies |
 |-------|-------------|
-| Frontend | HTML5, CSS3, JavaScript |
-| Backend | Python, FastAPI |
-| AI Framework | Google Agent Development Kit |
-| Large Language Model | Google Gemini |
-| Primary Weather API | Open-Meteo |
-| Secondary Weather API | WeatherAPI.com |
-| Data Exchange | REST API, JSON |
-| Caching | Bounded in-memory cache |
-| Containerization | Docker |
-| Frontend Hosting | Vercel |
-| Backend Hosting | Render |
-| Version Control | Git, GitHub |
+| 🎨 Frontend | HTML5, CSS3, JavaScript |
+| ⚙️ Backend | Python, FastAPI |
+| 🤖 AI Framework | Google Agent Development Kit |
+| 🧠 Language Model | Google Gemini |
+| 🌦️ Weather Provider | Open-Meteo |
+| 🌍 Backup Provider | WeatherAPI.com |
+| 🔗 API Architecture | REST, JSON |
+| ⚡ Caching | In-memory cache |
+| 📦 Containerization | Docker |
+| ▲ Frontend Hosting | Vercel |
+| ☁️ Backend Hosting | Render |
+| 🗂️ Version Control | Git, GitHub |
 
 ---
 
-## API Reference
+## 📡 API Reference
 
-### Health Check
+### 💚 Health Check
 
 ```http
 GET /health
 ```
 
-Returns backend status and whether the AI configuration is present.
-
-Example response:
+Returns backend availability and AI configuration status.
 
 ```json
 {
@@ -181,7 +181,7 @@ Example response:
 }
 ```
 
-### Retrieve Weather Information
+### 🌦️ Weather Information
 
 ```http
 GET /api/weather?city=London
@@ -193,7 +193,7 @@ Returns:
 - Current weather conditions
 - Hourly forecast
 - Daily forecast
-- Weather measurement units
+- Measurement units
 - Active weather provider
 - Cache status
 
@@ -207,7 +207,7 @@ Example response excerpt:
 }
 ```
 
-### Conversational Weather Assistant
+### 💬 AI Weather Assistant
 
 ```http
 POST /api/chat
@@ -222,22 +222,22 @@ Example request:
 }
 ```
 
-Interactive API documentation is available through [Swagger UI](https://atmos-ai-backend.onrender.com/docs).
+Explore the complete API through [Swagger Documentation](https://atmos-ai-backend.onrender.com/docs).
 
 ---
 
-## Local Development
+## 🚀 Getting Started
 
-### 1. Clone the Repository
+### 1️⃣ Clone the Repository
 
 ```bash
 git clone https://github.com/ayushk2263-lang/weather-assistant-adk.git
 cd weather-assistant-adk
 ```
 
-### 2. Configure Environment Variables
+### 2️⃣ Configure Environment Variables
 
-Create a `.env` file for local configuration.
+Create a `.env` file for local development.
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
@@ -245,14 +245,14 @@ WEATHER_API_KEY=your_weatherapi_key
 ALLOW_ORIGINS=http://localhost:5500
 ```
 
-Obtain API keys from:
+Obtain your API keys from:
 
-- [Google AI Studio](https://aistudio.google.com/)
-- [WeatherAPI.com](https://www.weatherapi.com/)
+- 🤖 [Google AI Studio](https://aistudio.google.com/)
+- 🌍 [WeatherAPI.com](https://www.weatherapi.com/)
 
-Open-Meteo's public weather API does not require an API key for eligible non-commercial use.
+Open-Meteo's public API does not require an API key for eligible non-commercial use.
 
-### 3. Build and Run the Backend
+### 3️⃣ Build and Run the Backend
 
 Using Docker:
 
@@ -261,105 +261,111 @@ docker build -t atmos-ai .
 docker run --env-file .env -e PORT=10000 -p 10000:10000 atmos-ai
 ```
 
-Backend health endpoint:
+Access the local health endpoint:
 
 ```text
 http://localhost:10000/health
 ```
 
-### 4. Run the Frontend
+### 4️⃣ Run the Frontend
 
-Open the frontend directory using a local development server, such as VS Code Live Server.
-
-Configure the frontend API base URL to point to the locally running backend.
-
-### Security Note
-
-Never commit API keys or `.env` files to GitHub. Production credentials should be configured through the hosting platform's environment variables.
+- Open the frontend directory in VS Code.
+- Start a local development server using Live Server.
+- Configure the API base URL to point to the local backend.
 
 ---
 
-## Deployment
+## 🔐 Security
 
-### Frontend — Vercel
+- Server-side API key management
+- Environment-based configuration
+- Configurable CORS policy
+- API request rate limiting
+- Input validation
+- Bounded cache storage
+- Sanitized provider error messages
 
-The frontend is deployed independently on Vercel and communicates with the backend using REST APIs.
-
-### Backend — Render
-
-The FastAPI backend is deployed on Render using Docker.
-
-Production environment variables are managed through Render's environment configuration.
-
-The backend provides health monitoring and interactive API documentation.
+Sensitive credentials should never be committed to GitHub or exposed through frontend code.
 
 ---
 
-## Engineering Highlights
+## ☁️ Cloud Deployment
 
-- Decoupled frontend and backend architecture
-- Integration of multiple external APIs
-- Fault-tolerant weather provider selection
-- Graceful degradation during upstream failures
-- Bounded response caching
-- Rate-limit-aware request handling
-- Consistent API response contracts
-- Environment-based credential management
-- Containerized cloud deployment
-- Conversational AI integration with tool-based weather retrieval
+| Component | Platform | Deployment |
+|-----------|----------|------------|
+| 🎨 Frontend | Vercel | Static web application |
+| ⚙️ Backend | Render | Dockerized FastAPI service |
+| 🤖 AI Assistant | Google Gemini | External AI service |
+| 🌦️ Weather Data | Open-Meteo and WeatherAPI | External REST APIs |
+
+The frontend and backend are deployed independently, allowing backend reliability improvements without requiring frontend redeployment.
 
 ---
 
-## Current Limitations
+## 💡 Engineering Highlights
 
-- WeatherAPI's free plan provides a three-day forecast, whereas Open-Meteo provides up to seven days.
-- In-memory cache entries are cleared when the backend restarts.
-- Weather condition normalization may not cover every provider-specific condition.
-- Free-tier backend hosting may introduce occasional cold-start latency.
-- Weather availability and accuracy depend on external providers.
-
----
-
-## Future Improvements
-
-- Persistent caching using Redis
-- More comprehensive weather-condition normalization
-- Provider status indicators on the dashboard
-- Single-flight request deduplication
-- Automated failover and caching tests
-- Structured logging and observability
-- Air quality monitoring
-- Severe weather alerts
-- Progressive Web App support
-- Geolocation-based weather detection
+- 🏗️ Decoupled client-server architecture
+- 🔄 Fault-tolerant external API integration
+- 🛡️ Graceful degradation during provider failures
+- ⚡ Performance optimization through caching
+- 🚦 Rate-limit-aware request handling
+- 🔗 Consistent API response contracts
+- 📦 Containerized cloud deployment
+- 🤖 Tool-based conversational AI
+- 🔐 Secure configuration management
 
 ---
 
-## Acknowledgements
+## ⚠️ Current Limitations
+
+- WeatherAPI's free plan provides three-day forecasts.
+- In-memory cache entries are cleared during backend restarts.
+- Some provider-specific weather conditions require further normalization.
+- Free-tier hosting may introduce occasional cold-start latency.
+- Weather data availability depends on external services.
+
+---
+
+## 🗺️ Future Roadmap
+
+- [ ] Persistent caching using Redis
+- [ ] Comprehensive weather condition normalization
+- [ ] Live provider status indicators
+- [ ] Concurrent request deduplication
+- [ ] Automated failover and caching tests
+- [ ] Advanced logging and observability
+- [ ] Air quality monitoring
+- [ ] Severe weather notifications
+- [ ] Geolocation-based weather detection
+- [ ] Progressive Web App support
+
+---
+
+## 🙏 Acknowledgements
 
 - [Open-Meteo](https://open-meteo.com/) — Primary weather data
-- [WeatherAPI.com](https://www.weatherapi.com/) — Secondary weather data
-- [Google Gemini](https://ai.google.dev/) — Generative AI capabilities
-- [Google ADK](https://google.github.io/adk-docs/) — AI agent development
+- [WeatherAPI.com](https://www.weatherapi.com/) — Backup weather data
+- [Google Gemini](https://ai.google.dev/) — Generative AI
+- [Google ADK](https://google.github.io/adk-docs/) — Agent development
 - [FastAPI](https://fastapi.tiangolo.com/) — Backend framework
-- [Vercel](https://vercel.com/) — Frontend hosting
-- [Render](https://render.com/) — Backend hosting
+- [Vercel](https://vercel.com/) — Frontend deployment
+- [Render](https://render.com/) — Backend deployment
 
 ---
 
-## Developer
+## 👨‍💻 Developer
 
-**Ayush Kumar**
+### Ayush Kumar
 
-B.Tech — Information Technology  
-SASTRA Deemed University
+🎓 B.Tech — Information Technology  
+🏫 SASTRA Deemed University
 
-- [GitHub](https://github.com/ayushk2263-lang)
-- [LinkedIn](https://www.linkedin.com/in/ayush-kumar-104546350/)
-- [Portfolio](https://ayush-portfolio-silk-ten.vercel.app/)
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ayushk2263-lang)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ayush-kumar-104546350/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-6366F1?style=for-the-badge&logo=vercel&logoColor=white)](https://ayush-portfolio-silk-ten.vercel.app/)
 
 ---
 
-Built to explore the intersection of software engineering,
-cloud computing, distributed system reliability, and
-AI-powered applications.
+⭐ If you find this project useful, consider starring the repository.
+
+**Built with curiosity, engineering principles, and a passion for reliable software.**
