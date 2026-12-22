@@ -78,6 +78,23 @@ The backend incorporates automatic provider failover, response caching, retry me
 
 ---
 
+---
+
+## 📸 Screenshots
+
+### 🌤️ Weather Dashboard
+<img width="1737" height="912" alt="image" src="https://github.com/user-attachments/assets/d8599964-2c32-4a4b-84c5-29d53a4c10fe" />
+
+
+### 📊 Weather Analytics & Forecasts
+<img width="1572" height="894" alt="image" src="https://github.com/user-attachments/assets/526b39b9-0a5a-49ab-ad46-386fe417ac88" />
+
+
+### 🤖 AI-Powered Weather Assistant
+<img width="554" height="843" alt="image" src="https://github.com/user-attachments/assets/775b6330-752f-4a9b-8333-77ac8e46e463" />
+
+---
+
 ## 🏗️ System Architecture
 
 ```mermaid
